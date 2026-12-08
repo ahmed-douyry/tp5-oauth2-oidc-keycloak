@@ -1,0 +1,28 @@
+import { Component, inject, OnInit, signal } from '@angular/core';
+import { HttpClient } from '@angular/common/http';
+import { CommonModule } from '@angular/common';
+import { FormsModule } from '@angular/forms';
+import { firstValueFrom } from 'rxjs';
+import { AuthService } from './auth.service';
+
+interface Product { id:number; name:string; price:number; quantity:number }
+interface Order { id:number; customer:string; createdAt:string; items:{productId:number;quantity:number;product:Product}[] }
+
+@Component({selector:'app-root',standalone:true,imports:[CommonModule,FormsModule],template:`
+<div class="shell"><header><div class="brand"><span class="mark">S</span><div><strong>SDIA / E-COMMERCE</strong><small>Spring · Angular · Keycloak 19</small></div></div><div class="session" *ngIf="auth.authenticated()"><span class="dot"></span>{{auth.username()}} <span class="badge">{{auth.isAdmin()?'ADMIN':'USER'}}</span><button (click)="auth.logout()">Déconnexion</button></div></header>
+<main><p class="eyebrow">Architecture microservices sécurisée</p><h1>Inventaire & commandes</h1><p class="intro">Le service Order appelle Inventory avec le même JWT pour afficher les produits de chaque commande.</p>
+<div *ngIf="!auth.ready()" class="notice">Connexion à Keycloak…</div><div *ngIf="auth.ready()&&!auth.authenticated()" class="notice"><h2>Accès protégé</h2><p>Connectez-vous pour consulter les données.</p><button class="primary" (click)="auth.login()">Se connecter avec Keycloak →</button></div>
+<div *ngIf="auth.authenticated()"><nav class="tabs" aria-label="Sections"><button [class.active]="tab()==='products'" (click)="tab.set('products')">Produits</button><button [class.active]="tab()==='orders'" (click)="tab.set('orders')">Commandes</button></nav>
+<section class="panel" *ngIf="tab()==='products'"><div class="panel-head"><span class="index">01</span><div><p class="label">INVENTORY SERVICE / 8081</p><h2>Catalogue des produits</h2></div><span class="status">PROTÉGÉ</span></div><button class="secondary" (click)="loadProducts()">Actualiser ↗</button><div class="table-wrap"><table><thead><tr><th>ID</th><th>Produit</th><th>Prix</th><th>Stock</th></tr></thead><tbody><tr *ngFor="let p of products()"><td>#{{p.id}}</td><td>{{p.name}}</td><td>{{p.price}} DH</td><td>{{p.quantity}}</td></tr></tbody></table></div><div class="create" *ngIf="auth.isAdmin()"><input [(ngModel)]="newProduct.name" aria-label="Nom" placeholder="Nom"><input [(ngModel)]="newProduct.price" type="number" min="0" aria-label="Prix" placeholder="Prix"><input [(ngModel)]="newProduct.quantity" type="number" min="0" aria-label="Stock" placeholder="Stock"><button (click)="addProduct()">Ajouter</button></div></section>
+<section class="panel" *ngIf="tab()==='orders'"><div class="panel-head"><span class="index">02</span><div><p class="label">ORDER SERVICE / 8082</p><h2>Commandes</h2></div><span class="status">PROTÉGÉ</span></div><button class="secondary" (click)="loadOrders()">Actualiser ↗</button><div class="order-list"><article *ngFor="let o of orders()"><button class="order-link" (click)="selectedOrder.set(selectedOrder()?.id===o.id?null:o)">Commande #{{o.id}} · {{o.customer}} <span>Voir détail →</span></button><div *ngIf="selectedOrder()?.id===o.id" class="order-detail"><p>{{o.createdAt | date:'medium'}}</p><div *ngFor="let item of o.items">{{item.product.name}} · {{item.quantity}} × {{item.product.price}} DH</div></div></article></div><div class="create" *ngIf="auth.isAdmin()"><input [(ngModel)]="newOrder.customer" aria-label="Client" placeholder="Client"><select [(ngModel)]="newOrder.productId" aria-label="Produit"><option [ngValue]="0">Choisir un produit</option><option *ngFor="let p of products()" [ngValue]="p.id">{{p.name}}</option></select><input [(ngModel)]="newOrder.quantity" type="number" min="1" aria-label="Quantité" placeholder="Qté"><button (click)="addOrder()">Créer</button></div></section>
+<p class="error" *ngIf="error()">{{error()}}</p><p class="footnote">USER : lecture · ADMIN : création · JWT validé par chaque service</p></div></main></div>`})
+export class AppComponent implements OnInit {
+ readonly auth=inject(AuthService);private readonly http=inject(HttpClient);
+ readonly tab=signal<'products'|'orders'>('products');readonly products=signal<Product[]>([]);readonly orders=signal<Order[]>([]);readonly selectedOrder=signal<Order|null>(null);readonly error=signal('');
+ newProduct={name:'',price:0,quantity:0};newOrder={customer:'',productId:0,quantity:1};
+ async ngOnInit(){await this.auth.init();if(this.auth.authenticated())await Promise.all([this.loadProducts(),this.loadOrders()]);}
+ async loadProducts(){try{this.products.set(await firstValueFrom(this.http.get<Product[]>('/api/products')));this.error.set('');}catch{this.error.set('Inventaire indisponible. Vérifiez le service et Keycloak.');}}
+ async loadOrders(){try{this.orders.set(await firstValueFrom(this.http.get<Order[]>('/api/orders')));this.error.set('');}catch{this.error.set('Commandes indisponibles. Vérifiez les deux services et Keycloak.');}}
+ async addProduct(){if(!this.newProduct.name.trim())return;try{await firstValueFrom(this.http.post('/api/products',this.newProduct));this.newProduct={name:'',price:0,quantity:0};await this.loadProducts();}catch{this.error.set('Création refusée. Vérifiez le rôle ADMIN.');}}
+ async addOrder(){if(!this.newOrder.customer.trim()||!this.newOrder.productId||this.newOrder.quantity<1)return;try{await firstValueFrom(this.http.post('/api/orders',{customer:this.newOrder.customer,items:[{productId:this.newOrder.productId,quantity:this.newOrder.quantity}]}));this.newOrder={customer:'',productId:0,quantity:1};await this.loadOrders();}catch{this.error.set('Création refusée. Vérifiez le rôle ADMIN.');}}
+}
