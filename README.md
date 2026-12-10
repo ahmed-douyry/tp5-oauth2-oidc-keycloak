@@ -62,14 +62,32 @@ Les services peuvent aussi être lancés localement avec `mvn spring-boot:run` d
 
 Le mode `start-dev`, les identifiants de démonstration et les bases H2 en mémoire conviennent uniquement au TP. En production, utiliser HTTPS, une base persistante, des secrets hors du dépôt, un paramétrage CORS/hostname adapté et une politique d’audience pour les API.
 
-## Aperçus de l’application
+## Captures d’écran
 
-Les captures ci-dessous montrent l’interface avec les données de démonstration du projet. Elles illustrent le rendu ; la connexion Keycloak et les appels aux API ne sont pas visibles dans ces images.
+Captures réalisées avec Keycloak 19.0.3, le realm `sdia`, Angular et les deux API Spring en fonctionnement.
 
-### Produits
+### Authentification
+
+L’application redirige vers la page de connexion Keycloak. Après connexion, `admin-sdia` accède aux pages protégées.
+
+![Accès protégé dans Angular](docs/screenshots/authentification-app.png)
+
+![Page de connexion du realm SDIA](docs/screenshots/keycloak-connexion.png)
+
+### Configuration Keycloak
+
+![Clients Angular et Postman dans le realm SDIA](docs/screenshots/keycloak-clients.png)
+
+![Rôles USER et ADMIN](docs/screenshots/keycloak-roles.png)
+
+![Utilisateurs du realm](docs/screenshots/keycloak-utilisateurs.png)
+
+![Rôles attribués à admin-sdia](docs/screenshots/keycloak-attribution-roles.png)
+
+![Session Keycloak de l’utilisateur connecté](docs/screenshots/keycloak-session.png)
+
+### Application connectée
 
 ![Catalogue des produits](docs/screenshots/produits.png)
-
-### Commandes
 
 ![Détail d’une commande](docs/screenshots/commandes.png)
