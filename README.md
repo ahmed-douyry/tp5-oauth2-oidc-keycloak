@@ -62,14 +62,14 @@ Les services peuvent aussi être lancés localement avec `mvn spring-boot:run` d
 
 Le mode `start-dev`, les identifiants de démonstration et les bases H2 en mémoire conviennent uniquement au TP. En production, utiliser HTTPS, une base persistante, des secrets hors du dépôt, un paramétrage CORS/hostname adapté et une politique d’audience pour les API.
 
-## Sources
+## Aperçus de l’application
 
-- [Documentation officielle Keycloak : conteneurs et import de realm](https://www.keycloak.org/server/containers)
-- [Documentation officielle Keycloak : import et export](https://www.keycloak.org/server/importExport)
-- Vidéos du sujet : [partie 1](https://www.youtube.com/watch?v=GkdfhMiok3c), [partie 2A](https://www.youtube.com/watch?v=33B_nQgQaSs), [partie 2B](https://www.youtube.com/watch?v=YQRYMKbfJTA)
+Les captures ci-dessous montrent l’interface avec les données de démonstration du projet. Elles illustrent le rendu ; la connexion Keycloak et les appels aux API ne sont pas visibles dans ces images.
 
-Les pages YouTube n’étaient pas accessibles dans l’environnement de réalisation ; la correspondance est basée sur les étapes écrites du sujet.
+### Produits
 
-## Correspondance avec le dépôt fourni
+![Catalogue des produits](docs/screenshots/produits.png)
 
-Le [dépôt de Hafssa Miftah Idrissi](https://github.com/Hafssa-MI/S-curit-des-syst-mes-distribu-s---Oauth2-OIDC-Keycloak) a servi de référence pour la structure fonctionnelle : Inventory Service, Order Service, H2/JPA, OpenFeign avec transmission du JWT, Angular et Keycloak 19. Ce projet est une implémentation distincte avec ses propres fichiers et un démarrage Docker Compose.
+### Commandes
+
+![Détail d’une commande](docs/screenshots/commandes.png)
