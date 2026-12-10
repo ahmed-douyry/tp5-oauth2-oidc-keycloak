@@ -1,0 +1,327 @@
+{
+  "info": {
+    "name": "SDIA Keycloak 19 — TP",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    {
+      "key": "keycloakUrl",
+      "value": "http://localhost:8080"
+    },
+    {
+      "key": "realm",
+      "value": "sdia"
+    },
+    {
+      "key": "clientId",
+      "value": "postman-client"
+    },
+    {
+      "key": "clientSecret",
+      "value": "postman-secret-demo"
+    },
+    {
+      "key": "access_token",
+      "value": ""
+    },
+    {
+      "key": "refresh_token",
+      "value": ""
+    }
+  ],
+  "item": [
+    {
+      "name": "1. Mot de passe (alice)",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/x-www-form-urlencoded"
+          }
+        ],
+        "body": {
+          "mode": "urlencoded",
+          "urlencoded": [
+            {
+              "key": "grant_type",
+              "value": "password",
+              "type": "text"
+            },
+            {
+              "key": "client_id",
+              "value": "{{clientId}}",
+              "type": "text"
+            },
+            {
+              "key": "client_secret",
+              "value": "{{clientSecret}}",
+              "type": "text"
+            },
+            {
+              "key": "username",
+              "value": "alice",
+              "type": "text"
+            },
+            {
+              "key": "password",
+              "value": "Alice123!",
+              "type": "text"
+            }
+          ]
+        },
+        "url": "{{keycloakUrl}}/realms/{{realm}}/protocol/openid-connect/token"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP 200\", () => pm.response.to.have.status(200));",
+              "const data = pm.response.json();",
+              "pm.collectionVariables.set(\"access_token\", data.access_token);",
+              "if (data.refresh_token) pm.collectionVariables.set(\"refresh_token\", data.refresh_token);",
+              "function payload(jwt) { return JSON.parse(atob(jwt.split(\".\")[1].replace(/-/g,\"+\").replace(/_/g,\"/\"))); }",
+              "console.log(\"Access Token\", payload(data.access_token));",
+              "if (data.refresh_token) console.log(\"Refresh Token\", payload(data.refresh_token));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "2. Refresh Token",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/x-www-form-urlencoded"
+          }
+        ],
+        "body": {
+          "mode": "urlencoded",
+          "urlencoded": [
+            {
+              "key": "grant_type",
+              "value": "refresh_token",
+              "type": "text"
+            },
+            {
+              "key": "client_id",
+              "value": "{{clientId}}",
+              "type": "text"
+            },
+            {
+              "key": "client_secret",
+              "value": "{{clientSecret}}",
+              "type": "text"
+            },
+            {
+              "key": "refresh_token",
+              "value": "{{refresh_token}}",
+              "type": "text"
+            }
+          ]
+        },
+        "url": "{{keycloakUrl}}/realms/{{realm}}/protocol/openid-connect/token"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP 200\", () => pm.response.to.have.status(200));",
+              "const data = pm.response.json();",
+              "pm.collectionVariables.set(\"access_token\", data.access_token);",
+              "if (data.refresh_token) pm.collectionVariables.set(\"refresh_token\", data.refresh_token);",
+              "function payload(jwt) { return JSON.parse(atob(jwt.split(\".\")[1].replace(/-/g,\"+\").replace(/_/g,\"/\"))); }",
+              "console.log(\"Access Token\", payload(data.access_token));",
+              "if (data.refresh_token) console.log(\"Refresh Token\", payload(data.refresh_token));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "3. Client ID et Client Secret",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/x-www-form-urlencoded"
+          }
+        ],
+        "body": {
+          "mode": "urlencoded",
+          "urlencoded": [
+            {
+              "key": "grant_type",
+              "value": "client_credentials",
+              "type": "text"
+            },
+            {
+              "key": "client_id",
+              "value": "{{clientId}}",
+              "type": "text"
+            },
+            {
+              "key": "client_secret",
+              "value": "{{clientSecret}}",
+              "type": "text"
+            }
+          ]
+        },
+        "url": "{{keycloakUrl}}/realms/{{realm}}/protocol/openid-connect/token"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP 200\", () => pm.response.to.have.status(200));",
+              "const data = pm.response.json();",
+              "pm.collectionVariables.set(\"access_token\", data.access_token);",
+              "if (data.refresh_token) pm.collectionVariables.set(\"refresh_token\", data.refresh_token);",
+              "function payload(jwt) { return JSON.parse(atob(jwt.split(\".\")[1].replace(/-/g,\"+\").replace(/_/g,\"/\"))); }",
+              "console.log(\"Access Token\", payload(data.access_token));",
+              "if (data.refresh_token) console.log(\"Refresh Token\", payload(data.refresh_token));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "4. Mot de passe (admin-sdia)",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/x-www-form-urlencoded"
+          }
+        ],
+        "body": {
+          "mode": "urlencoded",
+          "urlencoded": [
+            {
+              "key": "grant_type",
+              "value": "password",
+              "type": "text"
+            },
+            {
+              "key": "client_id",
+              "value": "{{clientId}}",
+              "type": "text"
+            },
+            {
+              "key": "client_secret",
+              "value": "{{clientSecret}}",
+              "type": "text"
+            },
+            {
+              "key": "username",
+              "value": "admin-sdia",
+              "type": "text"
+            },
+            {
+              "key": "password",
+              "value": "Admin123!",
+              "type": "text"
+            }
+          ]
+        },
+        "url": "{{keycloakUrl}}/realms/{{realm}}/protocol/openid-connect/token"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP 200\", () => pm.response.to.have.status(200));",
+              "const data = pm.response.json();",
+              "pm.collectionVariables.set(\"access_token\", data.access_token);",
+              "if (data.refresh_token) pm.collectionVariables.set(\"refresh_token\", data.refresh_token);",
+              "function payload(jwt) { return JSON.parse(atob(jwt.split(\".\")[1].replace(/-/g,\"+\").replace(/_/g,\"/\"))); }",
+              "console.log(\"Access Token\", payload(data.access_token));",
+              "if (data.refresh_token) console.log(\"Refresh Token\", payload(data.refresh_token));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Produits GET",
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "Authorization",
+            "value": "Bearer {{access_token}}"
+          }
+        ],
+        "url": "http://localhost:8081/api/products"
+      }
+    },
+    {
+      "name": "Produits POST",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Authorization",
+            "value": "Bearer {{access_token}}"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": "http://localhost:8081/api/products",
+        "body": {
+          "mode": "raw",
+          "raw": "{\"name\":\"Webcam HD\",\"price\":280,\"quantity\":6}"
+        }
+      }
+    },
+    {
+      "name": "Commandes GET",
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "Authorization",
+            "value": "Bearer {{access_token}}"
+          }
+        ],
+        "url": "http://localhost:8082/api/orders"
+      }
+    },
+    {
+      "name": "Commandes POST",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Authorization",
+            "value": "Bearer {{access_token}}"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": "http://localhost:8082/api/orders",
+        "body": {
+          "mode": "raw",
+          "raw": "{\"customer\":\"Client test\",\"items\":[{\"productId\":1,\"quantity\":2}]}"
+        }
+      }
+    }
+  ]
+}
